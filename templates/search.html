@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Transactions - Expense Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="form-container search-container">
+
+        <h1>Search Transactions</h1>
+
+        <form method="POST">
+
+            <label>Search Transaction</label>
+
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Search by category, description or type"
+                required
+            >
+
+            <button type="submit">🔍 Search</button>
+
+        </form>
+
+        <a class="back-button" href="/dashboard">← Back to Dashboard</a>
+
+    </div>
+
+    <div class="search-results">
+
+        <h2>Search Results</h2>
+
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Description</th>
+            </tr>
+
+            {% for t in results %}
+            <tr>
+                <td>{{ t.transaction_date }}</td>
+                <td>{{ t.type }}</td>
+                <td>{{ t.category }}</td>
+                <td>₹{{ t.amount }}</td>
+                <td>{{ t.description }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No transactions found.</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+</body>
+</html>

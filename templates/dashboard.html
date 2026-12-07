@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Expense Tracker</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+</head>
+<body>
+
+    <h1>Welcome, {{ name }}!</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+<h2>Financial Summary</h2>
+
+<div class="summary-container">
+
+    <div class="summary-card income-card">
+        <h3>Total Income</h3>
+        <p>₹{{ income }}</p>
+    </div>
+
+    <div class="summary-card expense-card">
+        <h3>Total Expense</h3>
+        <p>₹{{ expense }}</p>
+    </div>
+
+    <div class="summary-card balance-card">
+        <h3>Balance</h3>
+        <p>₹{{ balance }}</p>
+    </div>
+
+</div>
+
+
+    <hr>
+
+   
+
+    <hr><h2>Monthly Budget Summary</h2>
+
+<div class="summary-container">
+
+    <div class="summary-card budget-card">
+        <h3>Monthly Budget</h3>
+        <p>₹{{ monthly_budget }}</p>
+    </div>
+
+    <div class="summary-card monthly-expense-card">
+        <h3>Monthly Expense</h3>
+        <p>₹{{ monthly_expense }}</p>
+    </div>
+
+    <div class="summary-card remaining-card">
+        <h3>Remaining Budget</h3>
+        <p>₹{{ remaining_budget }}</p>
+    </div>
+
+</div>
+
+{% if remaining_budget < 0 %}
+    <p class="budget-warning">
+        Warning! You have exceeded your monthly budget!
+    </p>
+{% elif monthly_budget == 0 %}
+    <p class="budget-info">
+        Please set your monthly budget.
+    </p>
+{% else %}
+    <p class="budget-success">
+        You are within your monthly budget!
+    </p>
+{% endif %}
+
+    <h2>Income vs Expense Chart</h2>
+    <canvas id="incomeExpenseChart"></canvas>
+
+    <h2>Expense Category Pie Chart</h2>
+    <canvas id="expenseCategoryChart"></canvas>
+
+    <hr>
+
+    <div class="dashboard-links">
+    <a href="/add_transaction">➕ Add Income / Expense</a>
+
+    <a href="/search">🔍 Search Transactions</a>
+
+    <a href="/set_budget">💰 Set Monthly Budget</a>
+</div>
+    <h2>Transaction History</h2>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.transaction_date }}</td>
+            <td>{{ t.type }}</td>
+            <td>{{ t.category }}</td>
+            <td>₹{{ t.amount }}</td>
+            <td>{{ t.description }}</td>
+            <td>
+                <a href="/delete_transaction/{{ t.id }}"
+                   onclick="return confirm('Are you sure you want to delete this transaction?')">
+                   Delete
+                </a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No transactions yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="/logout">Logout</a></p>
+
+    <script>
+        // Income vs Expense Bar Chart
+        new Chart(document.getElementById('incomeExpenseChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Income', 'Expense'],
+                datasets: [{
+                    label: 'Amount (₹)',
+                    data: [{{ income }}, {{ expense }}]
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+
+        // Expense Category Pie Chart
+        new Chart(document.getElementById('expenseCategoryChart'), {
+            type: 'pie',
+            data: {
+                labels: {{ category_labels | tojson }},
+                datasets: [{
+                    data: {{ category_amounts | tojson }}
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    </script>
+
+</body>
+</html>
